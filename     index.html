@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b14">
+<title>D.I.O. — Detective Intelligente di Ogni personaggio</title>
+<style>
+:root{--bg:#090b14;--panel:#151a2a;--line:#35405c;--cyan:#6ee7f5;--violet:#a78bfa;--text:#eef2ff;--muted:#a7b0c8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#202347 0,#090b14 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:20px}
+main{width:min(100%,560px);margin:auto}.brand{text-align:center;margin:10px 0 20px}.logo{width:76px;height:76px;margin:auto;border:2px solid var(--cyan);border-radius:24px;display:grid;place-items:center;font-size:30px;font-weight:900;letter-spacing:-3px;color:var(--cyan);box-shadow:0 0 28px #6ee7f533,inset 0 0 20px #6ee7f51c}.brand h1{font-size:27px;letter-spacing:5px;margin:12px 0 2px}.brand p{color:var(--muted);font-size:12px;letter-spacing:1.4px;margin:0}
+.card{background:#121729eF;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 60px #0007}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}.question{font-size:clamp(22px,5vw,29px);line-height:1.2;margin:13px 0 23px;font-weight:750;min-height:70px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answers button,.action{border:1px solid #536080;background:linear-gradient(145deg,#252d48,#171d30);color:var(--text);border-radius:13px;padding:15px 10px;font-size:15px;font-weight:650;cursor:pointer;min-height:54px}.answers button:active,.action:active{transform:scale(.98)}.answers button:hover,.action:hover{border-color:var(--cyan);background:#25344a}
+.answers .wide{grid-column:span 2}.progress{height:5px;background:#252d42;border-radius:8px;margin:0 0 18px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:18px}
+.result{text-align:center}.result .eyebrow{color:var(--cyan);letter-spacing:2px;font-size:11px}.portrait{width:100px;height:100px;border-radius:50%;border:1px solid var(--cyan);margin:18px auto;display:grid;place-items:center;font-size:46px;background:radial-gradient(circle,#343b66,#171b2c);box-shadow:0 0 35px #6ee7f522}.result h2{font-size:30px;margin:4px 0}.result p{color:var(--muted);line-height:1.5}.actions{display:flex;gap:10px;margin-top:22px}.actions button{flex:1}
+.note{font-size:11px;color:#8f9ab6;text-align:center;line-height:1.5;margin:15px 5px 0}
+.hidden{display:none!important}
+@media(max-width:390px){body{padding:12px}.card{padding:19px}.answers{gap:8px}.answers button{font-size:14px;padding:12px 7px}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+ <div class="logo">D.I.O.</div>
+ <h1>D.I.O.</h1>
+ <p>DETECTIVE INTELLIGENTE DI OGNI PERSONAGGIO</p>
+</header>
+<section class="card" id="game">
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="kicker" id="step">Protocollo di identificazione</div>
+ <div class="question" id="question">Pensa a un personaggio. D.I.O. proverà a scoprirlo.</div>
+ <div class="answers" id="answers">
+  <button class="wide" data-start="1">INIZIA</button>
+ </div>
+ <div class="meta"><span id="counter">Pronto?</span><span>Rispondi sinceramente</span></div>
+</section>
+<section class="card result hidden" id="result">
+ <div class="eyebrow">ANALISI COMPLETATA</div>
+ <div class="portrait" id="emoji">🧠</div>
+ <div class="kicker">D.I.O. ipotizza che sia...</div>
+ <h2 id="guess">?</h2>
+ <p id="confidence"></p>
+ <div class="actions">
+  <button class="action" id="yes">Sì, esatto!</button>
+  <button class="action" id="no">No, riprova</button>
+ </div>
+ <p class="note" id="after"></p>
+</section>
+<p class="note">Versione iniziale: archivio locale di personaggi famosi. D.I.O. impara dalle risposte della partita, ma non conosce ancora ogni personaggio esistente.</p>
+</main>
+<script>
+(()=>{
+const people=[
+["Goku","🐉",{fiction:true,anime:true,manga:true,game:false,real:false,hero:true,power:true,magic:false,animal:false,dead:false,young:false,male:true,team:true,space:true,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:true}],
+["Vegeta","👑",{fiction:true,anime:true,manga:true,game:false,real:false,hero:true,power:true,magic:false,animal:false,dead:false,young:false,male:true,team:false,space:true,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:true}],
+["Naruto Uzumaki","🍥",{fiction:true,anime:true,manga:true,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:true,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Sasuke Uchiha","⚡",{fiction:true,anime:true,manga:true,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:true,male:true,team:false,space:false,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Luffy","🏴‍☠️",{fiction:true,anime:true,manga:true,game:true,real:false,hero:true,power:true,magic:false,animal:false,dead:false,young:true,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Zoro","⚔️",{fiction:true,anime:true,manga:true,game:true,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:true,male:true,team:true,space:false,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Light Yagami","📓",{fiction:true,anime:true,manga:true,game:false,real:false,hero:false,power:true,magic:true,animal:false,dead:false,young:true,male:true,team:false,space:false,mask:false,weapon:false,school:true,villain:true,detective:false,superhero:false}],
+["L (Death Note)","🍰",{fiction:true,anime:true,manga:true,game:false,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:true,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:true,superhero:false}],
+["Saitama","👊",{fiction:true,anime:true,manga:true,game:true,real:false,hero:true,power:true,magic:false,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:true}],
+["Eren Jaeger","🪽",{fiction:true,anime:true,manga:true,game:true,real:false,hero:false,power:true,magic:false,animal:false,dead:true,young:true,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:true,detective:false,superhero:false}],
+["Mikasa Ackerman","🧣",{fiction:true,anime:true,manga:true,game:true,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:true,male:false,team:true,space:false,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Darth Vader","🌑",{fiction:true,anime:false,manga:false,game:true,real:false,hero:false,power:true,magic:true,animal:false,dead:true,young:false,male:true,team:false,space:true,mask:true,weapon:true,school:false,villain:true,detective:false,superhero:false}],
+["Luke Skywalker","✨",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:false,male:true,team:true,space:true,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Spider-Man","🕷️",{fiction:true,anime:false,manga:true,game:true,real:false,hero:true,power:true,magic:false,animal:false,dead:false,young:true,male:true,team:true,space:false,mask:true,weapon:false,school:true,villain:false,detective:false,superhero:true}],
+["Batman","🦇",{fiction:true,anime:false,manga:true,game:true,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:true,weapon:false,school:false,villain:false,detective:true,superhero:true}],
+["Joker","🃏",{fiction:true,anime:false,manga:true,game:true,real:false,hero:false,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:true,detective:false,superhero:false}],
+["Iron Man","🦾",{fiction:true,anime:false,manga:true,game:true,real:false,hero:true,power:true,magic:false,animal:false,dead:true,young:false,male:true,team:true,space:false,mask:true,weapon:true,school:false,villain:false,detective:false,superhero:true}],
+["Harry Potter","🪄",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:true,male:true,team:true,space:false,mask:false,weapon:false,school:true,villain:false,detective:false,superhero:false}],
+["Hermione Granger","📚",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:true,male:false,team:true,space:false,mask:false,weapon:false,school:true,villain:false,detective:false,superhero:false}],
+["Voldemort","🐍",{fiction:true,anime:false,manga:false,game:true,real:false,hero:false,power:true,magic:true,animal:false,dead:true,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:true,detective:false,superhero:false}],
+["Sherlock Holmes","🔎",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:true,superhero:false}],
+["Mario","🍄",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:false,animal:false,dead:false,young:false,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Sonic","💨",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:false,animal:true,dead:false,young:false,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Pikachu","⚡",{fiction:true,anime:true,manga:false,game:true,real:false,hero:true,power:true,magic:false,animal:true,dead:false,young:false,male:false,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Kratos","🪓",{fiction:true,anime:false,manga:false,game:true,real:false,hero:false,power:true,magic:true,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Lara Croft","🧭",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:false,male:false,team:false,space:false,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Geralt di Rivia","🐺",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}],
+["Wednesday Addams","🖤",{fiction:true,anime:false,manga:false,game:false,real:false,hero:false,power:false,magic:true,animal:false,dead:false,young:true,male:false,team:false,space:false,mask:false,weapon:false,school:true,villain:false,detective:true,superhero:false}],
+["Homer Simpson","🍩",{fiction:true,anime:false,manga:false,game:true,real:false,hero:false,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Shrek","🧅",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Elsa","❄️",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:true,animal:false,dead:false,young:false,male:false,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Freddy Krueger","🔥",{fiction:true,anime:false,manga:false,game:true,real:false,hero:false,power:true,magic:true,animal:false,dead:true,young:false,male:true,team:false,space:false,mask:true,weapon:true,school:false,villain:true,detective:false,superhero:false}],
+["Walter White","🧪",{fiction:true,anime:false,manga:false,game:false,real:false,hero:false,power:false,magic:false,animal:false,dead:true,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:true,detective:false,superhero:false}],
+["Elvis Presley","🎸",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:true,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Albert Einstein","🧠",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:true,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Cristiano Ronaldo","⚽",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:true,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Taylor Swift","🎤",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:false,young:false,male:false,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Cleopatra","👑",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:true,young:false,male:false,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Snoop Dogg","🎧",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:false,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Luciano Pavarotti","🎼",{fiction:false,anime:false,manga:false,game:false,real:true,hero:false,power:false,magic:false,animal:false,dead:true,young:false,male:true,team:false,space:false,mask:false,weapon:false,school:false,villain:false,detective:false,superhero:false}],
+["Yoda","🛸",{fiction:true,anime:false,manga:false,game:true,real:false,hero:true,power:true,magic:true,animal:true,dead:true,young:false,male:true,team:true,space:true,mask:false,weapon:true,school:false,villain:false,detective:false,superhero:false}]
+];
+const qs=[
+['È un personaggio di fantasia?','fiction'],['È legato ad anime o manga?','anime'],['È principalmente conosciuto per un videogioco?','game'],['È una persona realmente esistita o esistente?','real'],['È un uomo?','male'],['È un eroe o protagonista positivo?','hero'],['Ha poteri o abilità sovrumane?','power'],['Usa magia o poteri mistici?','magic'],['È un animale o una creatura non umana?','animal'],['Nella sua storia è morto?','dead'],['È un personaggio giovane o adolescente?','young'],['Fa parte di un gruppo o una squadra?','team'],['La sua storia è legata allo spazio?','space'],['Indossa spesso una maschera o un casco?','mask'],['Usa un’arma in modo caratteristico?','weapon'],['È legato a una scuola o formazione?','school'],['È un antagonista o un cattivo?','villain'],['È un detective o investigatore?','detective'],['È un supereroe?','superhero'],['È famoso soprattutto per film o serie TV?','screen']
+];
+let pool=[],asked=new Set(),step=0,lastGuess=null;
+const q=$('question'),a=$('answers'),bar=$('bar'),counter=$('counter'),stepLabel=$('step');
+function buttons(items){a.innerHTML='';items.forEach(([label,val,wide])=>{let b=document.createElement('button');b.textContent=label;if(wide)b.classList.add('wide');b.onclick=val;a.appendChild(b)})}
+function begin(){pool=people.map((p,i)=>i);asked.clear();step=0;$('game').classList.remove('hidden');$('result').classList.add('hidden');next()}
+function next(){
+ if(pool.length<=1||step>=10){showGuess();return}
+ let candidates=qs.filter(([t,k])=>!asked.has(k)&&pool.some(i=>people[i][2][k]!==undefined));
+ if(!candidates.length){showGuess();return}
+ // Select question with split closest to 50/50 for current candidate pool.
+ candidates.sort((a,b)=>{let score=k=>{let yes=pool.filter(i=>people[i][2][k]===true).length;return Math.abs(pool.length/2-yes)};return score(a[1])-score(b[1])});
+ const [text,key]=candidates[0];asked.add(key);step++;
+ stepLabel.textContent='INTERROGATORIO • DOMANDA '+step;
+ q.textContent=text;counter.textContent=pool.length+' candidati in archivio';
+ bar.style.width=Math.min(100,step/10*100)+'%';
+ buttons([['Sì',()=>answer(key,true)],['No',()=>answer(key,false)],['Non lo so',()=>answer(key,null)],['Probabilmente',()=>answer(key,true,.55)],['Probabilmente no',()=>answer(key,false,.55)]]);
+}
+function answer(key,val,soft=1){
+ if(val!==null){pool=pool.filter(i=>{let known=people[i][2][key];if(known===undefined)return true;return soft===1?known===val:true})}
+ next();
+}
+function showGuess(){
+ pool.sort((i,j)=>people[j][2].real===people[i][2].real?0:0);
+ let candidate=pool[0];
+ if(candidate===undefined){candidate=people.length-1}
+ lastGuess=candidate;
+ $('game').classList.add('hidden');$('result').classList.remove('hidden');
+ $('emoji').textContent=people[candidate][1];$('guess').textContent=people[candidate][0];
+ $('confidence').textContent=pool.length===1?'Le tue risposte puntano proprio a lui/lei.':'È la mia ipotesi migliore tra i personaggi presenti nel mio archivio.';
+ $('after').textContent=pool.length>1?'Ho ancora '+pool.length+' possibili corrispondenze.':'';
+}
+$('yes').onclick=()=>{$('result').classList.add('hidden');$('game').classList.remove('hidden');q.textContent='Caso risolto! D.I.O. ha colpito nel segno. Vuoi una nuova partita?';stepLabel.textContent='IDENTITÀ CONFERMATA';bar.style.width='100%';buttons([['NUOVA PARTITA',begin,true]])};
+$('no').onclick=()=>{if(lastGuess!==null)pool=pool.filter(i=>i!==lastGuess);if(!pool.length){q.textContent='Non ho trovato il personaggio. Il mio archivio deve essere ampliato!';$('result').classList.add('hidden');$('game').classList.remove('hidden');buttons([['RIPROVA',begin,true]]);return}$('result').classList.add('hidden');$('game').classList.remove('hidden');showGuess()};
+buttons([['INIZIA',begin,true]]);
+})();
+</script>
+</body></html>
